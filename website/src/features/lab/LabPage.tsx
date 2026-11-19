@@ -6,6 +6,7 @@ import './lab.css';
 import { BodyMap } from '../../charts/BodyMap';
 import { ArmsCompare, MoveIcon, RaiseProgress, TrunkLean } from '../../charts/MoveFigures';
 import { StickFigure } from '../../charts/StickFigure';
+import { Body3D } from '../../charts/Body3D';
 import type { ExerciseId } from '../../core/exercises';
 import type { ConnectionPhase, Placement, SensorState } from '../../devices/types';
 import type { LiveValues } from '../../session/types';
@@ -75,6 +76,16 @@ function LiveCell({ exercise, side }: { exercise: ExerciseId; side: 'left' | 'ri
     <Cell label={`${exercise} · ${side}`} h={260}>
       <StickFigure live={live} exercise={exercise} side={side} color={side === 'left' ? 'var(--left)' : 'var(--right)'} ariaLabel="" />
     </Cell>
+  );
+}
+
+function Live3DCell({ exercise, side }: { exercise: ExerciseId; side: 'left' | 'right' }) {
+  const live = useFakeLive(exercise);
+  return (
+    <div className="lab__studio" style={{ width: 380 }}>
+      <Body3D live={live} exercise={exercise} side={side} color={side === 'left' ? 'var(--left)' : 'var(--right)'} ariaLabel={`${exercise} · ${side}`} />
+      <span className="muted">{`${exercise} · ${side}`}</span>
+    </div>
   );
 }
 
@@ -155,6 +166,13 @@ export default function LabPage() {
             />
           </Cell>
         ))}
+      </Plate>
+
+      <Plate title="3D-студия — Body3D (синтетическое движение)" wide>
+        <Live3DCell exercise="shoulder_flexion" side="right" />
+        <Live3DCell exercise="shoulder_abduction" side="left" />
+        <Live3DCell exercise="elbow_flexion" side="right" />
+        <Live3DCell exercise="forearm_rotation" side="right" />
       </Plate>
 
       <Plate title="Живая фигурка — StickFigure (синтетическое движение)" wide>

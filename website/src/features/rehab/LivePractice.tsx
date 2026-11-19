@@ -4,6 +4,7 @@
 // the live angle next to the professional's individual target, the repetitions the detector counted and
 // whether the sensors are delivering data. In the demo the simulator is used and labelled.
 
+import { Body3D } from '../../charts/Body3D';
 import { Activity, CircleCheck, CircleX, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EXERCISES, type ExerciseId } from '../../core/exercises';
@@ -178,7 +179,20 @@ function LiveRun({ patient, target, kind, onClose, reduceMotion }: { patient: Pa
           <p className="child-h2">{xt('The sensors are not sending data. Wait a moment.')}</p>
         </div>
       ) : (
-        <LiveGauge exercise={target.exercise} angle={angle} best={best} targetDeg={target.targetDeg} />
+        <div className="rh-live__stage">
+          {controller.engine && (
+            <Body3D
+              live={controller.engine.live}
+              exercise={target.exercise}
+              side={target.side}
+              color={target.side === 'left' ? 'var(--left)' : 'var(--right)'}
+              className="rh-live__body"
+              fallbackSize={220}
+              ariaLabel={exerciseLabel(t, target.exercise)}
+            />
+          )}
+          <LiveGauge exercise={target.exercise} angle={angle} best={best} targetDeg={target.targetDeg} />
+        </div>
       )}
       <div className="rh-live__status">
         <span>{exerciseLabel(t, target.exercise)} · {target.side === 'left' ? xt('left') : xt('right')}</span>

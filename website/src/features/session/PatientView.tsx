@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { EXERCISES } from '../../core/exercises';
+import { Body3D } from '../../charts/Body3D';
 import { Goniometer } from '../../charts/Goniometer';
 import { useI18n } from '../../i18n';
 import type { SessionEngine } from '../../session/SessionEngine';
@@ -33,6 +34,8 @@ export function PatientView({ engine, snap, goal, onClose }: { engine: SessionEn
         <X />
       </button>
       <div className="patient-view__title">{t(`exercise.${step.exercise}.name`)}</div>
+      <div className="patient-view__stage">
+      <Body3D live={engine.live} exercise={step.exercise} side={step.side} color={color} className="patient-view__body" fallbackSize={300} ariaLabel={t(`exercise.${step.exercise}.joint`)} />
       <Goniometer
         live={engine.live}
         range={[def.gauge.min, def.gauge.max]}
@@ -43,6 +46,7 @@ export function PatientView({ engine, snap, goal, onClose }: { engine: SessionEn
         size={520}
         simple
       />
+      </div>
       <div className="patient-view__reps" aria-label={`${t('run.patientReps')}: ${done} / ${target}`}>
         {Array.from({ length: target }, (_, i) => (
           <span key={i} className={i < done ? 'is-done' : ''} style={i < done ? { background: color } : undefined} />

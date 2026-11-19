@@ -6,7 +6,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Goniometer } from '../../charts/Goniometer';
 import { LiveTrace } from '../../charts/LiveTrace';
 import { MoveIcon } from '../../charts/MoveFigures';
-import { StickFigure } from '../../charts/StickFigure';
+import { Body3D } from '../../charts/Body3D';
 import { StatusRing, type RingState } from '../../figures/StatusRing';
 import { EXERCISES } from '../../core/exercises';
 import { median } from '../../lib/stats';
@@ -298,7 +298,7 @@ export function LiveMain({
           )}
         </div>
         <div className="live-main__figure">
-          <StickFigure live={engine.live} exercise={step.exercise} side={step.side} color={color} size={rotation ? 260 : step.exercise === 'shoulder_abduction' ? 300 : 190} ariaLabel={t(`exercise.${step.exercise}.joint`)} />
+          <Body3D live={engine.live} exercise={step.exercise} side={step.side} color={color} fallbackSize={rotation ? 260 : step.exercise === 'shoulder_abduction' ? 300 : 190} ariaLabel={t(`exercise.${step.exercise}.joint`)} />
           {/* Что именно меряем («подъём плеча от положения рука вдоль тела») — для подробного вида */}
           {details && <span className="muted">{t(`exercise.${step.exercise}.measure`)}</span>}
         </div>

@@ -6,6 +6,7 @@
 // Every action is written to IndexedDB (with its sync op) BEFORE the screen moves on; the header shows
 // "Saved on this device" only after that confirmation, and cloud sync state separately.
 
+import { Body3D } from '../../charts/Body3D';
 import { CircleAlert, ClipboardCheck, Crosshair, Pencil, Printer, RotateCcw, SkipForward, Ban, Check, FileDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { href, navigate } from '../../app/router';
@@ -338,6 +339,15 @@ function CaptureDesk({
       </div>
 
       <div className="vdesk__live">
+        <Body3D
+          live={engine.live}
+          exercise={p.exercise}
+          side={p.side}
+          color={p.side === 'left' ? 'var(--left)' : 'var(--right)'}
+          className="vdesk__body"
+          fallbackSize={200}
+          ariaLabel={rt('Live IMU angle')}
+        />
         <span className="stat__label">{rt('Live IMU angle')}</span>
         <span className="vdesk__angle num">{interrupted || live === null ? '—' : `${live.toFixed(1)}°`}</span>
         <span className={`badge ${interrupted ? 'badge--critical' : stable ? 'badge--good' : 'badge--warn'}`}>
