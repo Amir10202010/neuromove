@@ -1,3 +1,4 @@
+import { preloadBody3D } from '../../charts/Body3D';
 import { Maximize2, Pause, Play, RotateCcw, SkipForward, Square, X, Zap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -50,6 +51,10 @@ function Stepper({ current, progress }: { current: StageKey; progress: number })
 
 export function SessionRunPage() {
   const { t } = useI18n();
+  // 3D-фигура понадобится через несколько секунд — модель начинаем грузить сразу
+  useEffect(() => {
+    preloadBody3D();
+  }, []);
   const controller = useSessionStore((s) => s.controller);
   if (!controller) {
     return (

@@ -6,7 +6,7 @@
 // Every action is written to IndexedDB (with its sync op) BEFORE the screen moves on; the header shows
 // "Saved on this device" only after that confirmation, and cloud sync state separately.
 
-import { Body3D } from '../../charts/Body3D';
+import { Body3D, preloadBody3D } from '../../charts/Body3D';
 import { CircleAlert, ClipboardCheck, Crosshair, Pencil, Printer, RotateCcw, SkipForward, Ban, Check, FileDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { href, navigate } from '../../app/router';
@@ -68,6 +68,10 @@ export function ValidationSessionPage({ id }: { id: string }) {
  */
 function Run({ session, patient }: { session: ValidationSession; patient: Patient }) {
   const p = session.protocol;
+  // 3D-фигура понадобится через несколько секунд — модель начинаем грузить сразу
+  useEffect(() => {
+    preloadBody3D();
+  }, []);
   // One controller per session: protocol snapshot and connection kind never change within a session
   const controller = controllerFor(
     session.id,

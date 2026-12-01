@@ -4,7 +4,7 @@
 // the live angle next to the professional's individual target, the repetitions the detector counted and
 // whether the sensors are delivering data. In the demo the simulator is used and labelled.
 
-import { Body3D } from '../../charts/Body3D';
+import { Body3D, preloadBody3D } from '../../charts/Body3D';
 import { Activity, CircleCheck, CircleX, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EXERCISES, type ExerciseId } from '../../core/exercises';
@@ -38,6 +38,10 @@ export function practiceSide(p: Patient): Side {
 
 export function LivePractice({ patient, target, onClose, reduceMotion }: { patient: Patient; target: LiveTarget; onClose: () => void; reduceMotion: boolean }) {
   const { xt } = useXT();
+  // 3D-фигура понадобится через несколько секунд — модель начинаем грузить сразу
+  useEffect(() => {
+    preloadBody3D();
+  }, []);
   const ws = patient.workspace;
   const preferred = useAppStore((s) => s.settings.preferredDevice);
   const [kind, setKind] = useState<DeviceKind | null>(ws === 'demo' ? 'simulator' : preferred === 'usb' || preferred === 'ble' ? preferred : null);

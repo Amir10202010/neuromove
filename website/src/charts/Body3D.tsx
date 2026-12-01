@@ -7,10 +7,10 @@
 // Кадры рисуются, только пока фигура видна. Перетаскивание поворачивает камеру,
 // двойной щелчок — вернуть ракурс (и сам вернётся через несколько секунд).
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { ExerciseId } from '../core/exercises';
 import type { LiveValues } from '../session/types';
-import type { Studio, StudioPose } from '../figures/studio3d/studio';
+import type { Studio, StudioCalibration, StudioPose } from '../figures/studio3d/studio';
 import { StickFigure } from './StickFigure';
 
 interface Props {
@@ -23,6 +23,10 @@ interface Props {
   className?: string;
   /** Размер плоской фигурки, если 3D недоступно. */
   fallbackSize?: number;
+  /** Что показать вместо 3D, если его нет (по умолчанию — плоская фигурка). */
+  fallback?: ReactNode;
+  /** Калибровка: руки вдоль тела, кольцо прогресса на полу. */
+  calibration?: StudioCalibration | null;
 }
 
 function webglAvailable(): boolean {
@@ -32,6 +36,16 @@ function webglAvailable(): boolean {
   } catch {
     return false;
   }
+}
+
+/** Подгрузить сцену и модель заранее — например, когда открыт экран подключения датчиков. */
+export function preloadBody3D() {
+  if (typeof document === 'undefined' || !webglAvailable()) return;
+  import('../figures/studio3d/studio')
+    .then((m) => m.preloadStudio())
+    .catch(() => {
+      /* не вышло — загрузится при показе */
+    });
 }
 
 /** Живые значения → поза сцены. Пустые углы — спокойная поза для этого движения. */
@@ -46,14 +60,14 @@ export function poseFromLive(live: LiveValues, exercise: ExerciseId): StudioPose
   };
 }
 
-export function Body3D({ live, exercise, side, color, ariaLabel, className, fallbackSize }: Props) {
+export function Body3D({ live, exercise, side, color, ariaLabel, className, fallbackSize, fallback, calibration = null }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const studio = useRef<Studio | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>(() => (typeof document !== 'undefined' && webglAvailable() ? 'loading' : 'failed'));
-  const props = useRef({ live, exercise, side, color });
+  const props = useRef({ live, exercise, side, color, calibration });
   useLayoutEffect(() => {
-    props.current = { live, exercise, side, color };
+    props.current = { live, exercise, side, color, calibration };
   });
 
   // Сцена: собираем один раз на компонент
@@ -78,6 +92,11 @@ export function Body3D({ live, exercise, side, color, ariaLabel, className, fall
           return;
         }
         studio.current = s;
+        // в разработке — ручка для отладки сцены из консоли: window.__studio3d
+        if (import.meta.env.DEV) {
+          const w = window as unknown as { __studio3d?: Studio[] };
+          (w.__studio3d ??= []).push(s);
+        }
         s.setPose(poseFromLive(props.current.live, props.current.exercise));
         setState('ready');
       })
@@ -87,6 +106,10 @@ export function Body3D({ live, exercise, side, color, ariaLabel, className, fall
       });
     return () => {
       disposed = true;
+      if (import.meta.env.DEV && studio.current) {
+        const w = window as unknown as { __studio3d?: Studio[] };
+        w.__studio3d = w.__studio3d?.filter((x) => x !== studio.current);
+      }
       studio.current?.dispose();
       studio.current = null;
     };
@@ -113,6 +136,7 @@ export function Body3D({ live, exercise, side, color, ariaLabel, className, fall
         return;
       }
       const p = props.current;
+      s.setCalibration(p.calibration);
       s.setPose(poseFromLive(p.live, p.exercise));
       s.render(Math.max(0, (now - last) / 1000), now);
       last = now;
@@ -129,6 +153,7 @@ export function Body3D({ live, exercise, side, color, ariaLabel, className, fall
     };
   }, [state]);
 
+  if (state === 'failed' && fallback !== undefined) return <>{fallback}</>;
   if (state === 'failed') return <StickFigure live={live} exercise={exercise} side={side} color={color} size={fallbackSize} ariaLabel={ariaLabel} />;
 
   return (

@@ -4,6 +4,7 @@
 // и это сказано словами: причина и следствие видны без объяснений.
 
 import { TriangleAlert } from 'lucide-react';
+import { Body3D } from '../../charts/Body3D';
 import { podState } from '../../charts/BodyMap';
 import { CalibrationFigure } from '../../figures/CalibrationFigure';
 import type { FrontPodKey } from '../../figures/body';
@@ -14,7 +15,7 @@ import { useAppStore } from '../../state/appStore';
 import type { SessionEngine } from '../../session/SessionEngine';
 import type { EngineSnapshot } from '../../session/types';
 
-export function CalibrationPanel({ snap, device }: { engine: SessionEngine; snap: EngineSnapshot; device: DeviceStatus }) {
+export function CalibrationPanel({ engine, snap, device }: { engine: SessionEngine; snap: EngineSnapshot; device: DeviceStatus }) {
   const { t } = useI18n();
   const details = useAppStore((s) => s.settings.details);
   const p = snap.calibration.progress;
@@ -31,7 +32,16 @@ export function CalibrationPanel({ snap, device }: { engine: SessionEngine; snap
         aria-valuemax={100}
         aria-label={t('run.calibrateTitle')}
       >
-        <CalibrationFigure progress={p} moved={snap.calibration.moved} attempt={snap.calibration.attempt} pods={pods} size={300} />
+        <Body3D
+          live={engine.live}
+          exercise={snap.steps[snap.stepIndex]?.exercise ?? 'shoulder_flexion'}
+          side={snap.steps[snap.stepIndex]?.side ?? 'right'}
+          color="var(--good)"
+          calibration={{ progress: p, moved: snap.calibration.moved }}
+          className="calib-stage__body"
+          fallback={<CalibrationFigure progress={p} moved={snap.calibration.moved} attempt={snap.calibration.attempt} pods={pods} size={300} />}
+          ariaLabel={t('run.calibrateTitle')}
+        />
       </div>
       <div className="calib-stage__text">
         <span className="eyebrow">

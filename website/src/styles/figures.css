@@ -189,7 +189,7 @@
   border-radius: 18px;
   overflow: hidden;
   /* тот же тёплый градиент, что и фон сцены: пока грузится, не мигает */
-  background: linear-gradient(180deg, #f3efe9 0%, #ebe5dc 55%, #e4ddd2 100%);
+  background: linear-gradient(180deg, #ebe6df 0%, #e1dbd2 55%, #dcd5ca 100%);
   box-shadow: inset 0 0 0 1px rgba(29, 33, 31, 0.06), var(--shadow-sm);
   cursor: grab;
   isolation: isolate;
@@ -231,7 +231,7 @@
 /* Где стоит 3D-фигура */
 .live-main__figure .studio3d {
   width: auto;
-  height: min(460px, max(300px, calc(100vh - 360px - var(--guide-h, 0px))));
+  height: min(520px, max(320px, calc(100vh - 330px - var(--guide-h, 0px))));
   max-width: 100%;
 }
 .patient-view__stage {
@@ -266,4 +266,9 @@
 }
 .vdesk__body {
   margin-bottom: 8px;
+}
+.calib-stage__body {
+  width: auto;
+  height: min(440px, max(300px, calc(100vh - 380px)));
+  max-width: 100%;
 }
