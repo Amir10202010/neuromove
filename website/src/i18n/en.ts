@@ -46,6 +46,7 @@ export const en: typeof ru = {
   },
 
   nav: {
+    intelligence: 'Movement AI',
     research: 'Research',
     rehab: 'Rehabilitation',
     overview: 'Home',

@@ -3,7 +3,7 @@
 // и «Настройки» — ниже, отдельно: нужны не каждый день. Кто работает и в каком
 // пространстве (демо или клиника) — одна строка внизу панели.
 
-import { ChartNoAxesCombined, Cpu, FlaskConical, HeartHandshake, History, House, Menu, MonitorPlay, Plus, RotateCcw, Ruler, Settings, UsersRound, WifiOff } from 'lucide-react';
+import { BrainCircuit, ChartNoAxesCombined, Cpu, FlaskConical, HeartHandshake, History, House, Menu, MonitorPlay, Plus, RotateCcw, Ruler, Settings, UsersRound, WifiOff } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { href, navigate, useRoute, type Route } from '../app/router';
 import { DemoGuide } from '../features/demo/DemoGuide';
@@ -29,6 +29,7 @@ const NAV_MAIN: NavDef[] = [
   { route: { name: 'sessions' }, match: ['sessions', 'session', 'sessionPrint'], label: 'nav.sessions', icon: <History aria-hidden /> },
   { route: { name: 'analytics' }, match: ['analytics'], label: 'nav.analytics', icon: <ChartNoAxesCombined aria-hidden /> },
   { route: { name: 'rehab' }, match: ['rehab', 'rehabParticipant', 'rehabActivities', 'rehabStudies'], label: 'nav.rehab', icon: <HeartHandshake aria-hidden /> },
+  { route: { name: 'intel', patient: null }, match: ['intel', 'intelTeach', 'intelLive', 'intelPatient', 'intelSession'], label: 'nav.intelligence', icon: <BrainCircuit aria-hidden /> },
   { route: { name: 'research' }, match: ['research', 'researchProtocols', 'researchNew', 'researchSession', 'researchDatasets', 'labOverview', 'labLearning', 'labTwin', 'labMovement', 'labDesigner', 'labRuns', 'labRun', 'labReadiness', 'labCoordination', 'labFrontier'], label: 'nav.research', icon: <FlaskConical aria-hidden /> },
 ];
 const NAV_MORE: NavDef[] = [

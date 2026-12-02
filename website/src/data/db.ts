@@ -15,6 +15,7 @@ import type { RehabRecord } from '../rehab/model';
 import type { LabRecord } from '../lab/records';
 import type { EvidenceRecord } from '../lab/discovery/evidenceRecord';
 import type { OutboxOp, SyncStateRow } from '../sync/types';
+import type { IntelRecord } from '../intelligence/store/records';
 import type { Alert, Note, Patient, Session, Workspace, WorkspaceData } from './models';
 
 export type CollectionName = 'patients' | 'sessions' | 'notes' | 'alerts';
@@ -24,8 +25,8 @@ export interface StoredData extends WorkspaceData {
   meta: Record<string, unknown>;
 }
 
-/** Research stores added in schema v2 (validation studies), v3 (rehabilitation records, one store for all kinds) and v4 (motor-learning lab: study protocols, frozen analysis runs). */
-export type ResearchStore = 'protocols' | 'vsessions' | 'trials' | 'rehab' | 'lab';
+/** Research stores added in schema v2 (validation studies), v3 (rehabilitation records, one store for all kinds), v4 (motor-learning lab: study protocols, frozen analysis runs) and v5 (movement intelligence: learned exercises, references, demonstrations, intelligence sessions, twin snapshots, recommendations, audit — LOCAL ONLY). */
+export type ResearchStore = 'protocols' | 'vsessions' | 'trials' | 'rehab' | 'lab' | 'intel';
 export interface ResearchRecords {
   protocols: ProtocolVersion;
   vsessions: ValidationSession;
@@ -37,6 +38,8 @@ export interface ResearchRecords {
    * and ignored by every reader that filters with isLabRecord. No schema version change: same store, same key.
    */
   lab: LabRecord | EvidenceRecord;
+  /** Movement-intelligence records (src/intelligence/store/records.ts). Never synced: written without outbox ops. */
+  intel: IntelRecord;
 }
 
 export interface DataStorage {
@@ -89,7 +92,7 @@ interface RawChunk {
 }
 
 const DB_NAME = 'neuromove';
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 const COLLECTIONS: CollectionName[] = ['patients', 'sessions', 'notes', 'alerts'];
 const CHUNK = 1000;
 
@@ -307,7 +310,7 @@ class MemoryStorage implements DataStorage {
   };
   private meta: Record<string, unknown> = {};
   private raw = new Map<string, RawFrame[]>();
-  private research: { [S in ResearchStore]: Map<string, ResearchRecords[S]> } = { protocols: new Map(), vsessions: new Map(), trials: new Map(), rehab: new Map(), lab: new Map() };
+  private research: { [S in ResearchStore]: Map<string, ResearchRecords[S]> } = { protocols: new Map(), vsessions: new Map(), trials: new Map(), rehab: new Map(), lab: new Map(), intel: new Map() };
   private outbox: OutboxOp[] = [];
   private seq = 0;
   private syncState = new Map<string, SyncStateRow>();
@@ -446,7 +449,15 @@ export function upgradeSchema(db: IDBPDatabase, oldVersion: number, newVersion: 
     lab.createIndex('kind', 'kind');
     lab.createIndex('participantId', 'participantId');
   }
-  // Версия 5 и дальше — здесь: if (oldVersion < 5) { … }, с тестом в storage.test.ts
+  // v5 (2 Dec 2026): movement intelligence — one store for every record kind of src/intelligence (exercise,
+  // demonstration, reference, isession, twin, recommendation, audit). Additive; local only (no outbox ops).
+  if (oldVersion < 5 && newVersion >= 5) {
+    const intel = db.createObjectStore('intel', { keyPath: 'id' });
+    intel.createIndex('workspace', 'workspace');
+    intel.createIndex('kind', 'kind');
+    intel.createIndex('participantId', 'participantId');
+  }
+  // Версия 6 и дальше — здесь: if (oldVersion < 6) { … }, с тестом в storage.test.ts
 }
 
 export async function openStorage(): Promise<DataStorage> {

@@ -44,6 +44,7 @@ export const ru = {
   },
 
   nav: {
+    intelligence: 'Интеллект движения',
     research: 'Исследования',
     rehab: 'Реабилитация',
     overview: 'Главная',

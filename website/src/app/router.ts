@@ -44,6 +44,12 @@ export type Route =
   | { name: 'rehabStudies' }
   | { name: 'familyHome'; id: string }
   | { name: 'childPlay'; id: string }
+  // Movement intelligence (src/intelligence, features/intelligence)
+  | { name: 'intel'; patient: string | null }
+  | { name: 'intelTeach'; patient: string | null }
+  | { name: 'intelLive'; patient: string | null }
+  | { name: 'intelPatient'; id: string }
+  | { name: 'intelSession'; id: string }
   | { name: 'notFound' };
 
 /** Workspaces of the research frontier (features/motorlab/frontier). */
@@ -128,6 +134,13 @@ export function parseHash(hash: string): Route {
       }
       return { name: 'notFound' };
     }
+    case 'intelligence':
+      if (!b) return { name: 'intel', patient: q.get('patient') };
+      if (b === 'teach' && !c) return { name: 'intelTeach', patient: q.get('patient') };
+      if (b === 'live' && !c) return { name: 'intelLive', patient: q.get('patient') };
+      if (b === 'p' && c && parts.length === 3) return { name: 'intelPatient', id: c };
+      if (b === 's' && c && parts.length === 3) return { name: 'intelSession', id: c };
+      return { name: 'notFound' };
     case 'home':
       return b && parts.length === 2 ? { name: 'familyHome', id: b } : { name: 'notFound' };
     case 'play':
@@ -238,6 +251,16 @@ export function href(r: Route): string {
       return `#/home/${e(r.id)}`;
     case 'childPlay':
       return `#/play/${e(r.id)}`;
+    case 'intel':
+      return `#/intelligence${r.patient ? `?patient=${e(r.patient)}` : ''}`;
+    case 'intelTeach':
+      return `#/intelligence/teach${r.patient ? `?patient=${e(r.patient)}` : ''}`;
+    case 'intelLive':
+      return `#/intelligence/live${r.patient ? `?patient=${e(r.patient)}` : ''}`;
+    case 'intelPatient':
+      return `#/intelligence/p/${e(r.id)}`;
+    case 'intelSession':
+      return `#/intelligence/s/${e(r.id)}`;
     case 'notFound':
       return '#/404';
   }

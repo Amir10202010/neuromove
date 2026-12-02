@@ -39,6 +39,8 @@ import { lazy, Suspense } from 'react';
 
 // Motor-learning lab: its own chunk, loaded on first visit (src/features/motorlab)
 const MotorLabRoute = lazy(() => import('../features/motorlab/MotorLabRoute'));
+// Movement intelligence: its own chunk (src/features/intelligence)
+const IntelligenceRoute = lazy(() => import('../features/intelligence/IntelligenceRoute'));
 import type { Route } from './router';
 
 function Page({ route }: { route: Route }) {
@@ -88,6 +90,16 @@ function Page({ route }: { route: Route }) {
       return (
         <Suspense fallback={<div className="page" aria-busy="true" />}>
           <MotorLabRoute route={route} />
+        </Suspense>
+      );
+    case 'intel':
+    case 'intelTeach':
+    case 'intelLive':
+    case 'intelPatient':
+    case 'intelSession':
+      return (
+        <Suspense fallback={<div className="page" aria-busy="true" />}>
+          <IntelligenceRoute route={route} />
         </Suspense>
       );
     case 'rehab':

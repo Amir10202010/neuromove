@@ -11,6 +11,7 @@ import './styles/pages.css';
 import './styles/research.css';
 import './styles/rehab.css';
 import './styles/motorlab.css';
+import './styles/intelligence.css';
 import './styles/landing.css';
 import './styles/print.css';
 import { App } from './app/App';

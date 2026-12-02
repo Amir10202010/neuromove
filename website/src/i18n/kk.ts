@@ -47,6 +47,7 @@ export const kk: typeof ru = {
   },
 
   nav: {
+    intelligence: 'Қозғалыс зияты',
     research: 'Зерттеу',
     rehab: 'Оңалту',
     overview: 'Басты бет',

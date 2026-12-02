@@ -99,6 +99,24 @@ describe('IndexedDB v3 → v4 (motor-learning lab)', () => {
   });
 });
 
+describe('IndexedDB v4 → v5 (movement intelligence)', () => {
+  it('is additive: lab records and the outbox survive, the intel store appears and accepts records', async () => {
+    const v4 = await openDB('neuromove', 4, { upgrade: (db, old) => upgradeSchema(db, old, 4) });
+    await v4.put('lab', { id: 'lp_1', kind: 'learning_protocol', workspace: 'clinic', participantId: null });
+    await v4.put('outbox', { opId: 'op-11', entity: 'lab_record', entityId: 'lp_1', entityKey: 'lab_record:lp_1', state: 'pending' });
+    expect([...v4.objectStoreNames]).not.toContain('intel');
+    v4.close();
+    const storage = await openStorage();
+    expect((await storage.getAllResearch('lab')).map((r) => r.id)).toEqual(['lp_1']);
+    expect((await storage.listOutbox()).map((o) => o.opId)).toContain('op-11');
+    expect(await storage.getAllResearch('intel')).toEqual([]);
+    await storage.putResearchBatch('intel', [{ id: 'ix_1', kind: 'audit', workspace: 'clinic', participantId: 'p1' } as never], []);
+    expect((await storage.getAllResearch('intel')).map((r) => r.id)).toEqual(['ix_1']);
+    // Intelligence records are local only: nothing was queued for sync
+    expect((await storage.listOutbox()).map((o) => o.opId)).not.toContain('ix_1');
+  });
+});
+
 describe('повреждённая запись в базе', async () => {
   const { useAppStore } = await import('../state/appStore');
   it('при загрузке скрыта и посчитана, но из базы не удалена', async () => {
