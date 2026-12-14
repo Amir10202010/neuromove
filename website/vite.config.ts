@@ -14,10 +14,12 @@ import { resolve } from 'node:path';
 
 // Политика безопасности страницы (CSP). Обещание «данные остаются на компьютере клиники»
 // держится не только на том, что в коде нет сетевых вызовов: браузер сам запрещает странице
-// любые запросы (`connect-src 'none'`), чужие скрипты, отправку форм и встраивание объектов.
+// любые запросы (`connect-src data:`), чужие скрипты, отправку форм и встраивание объектов.
+// `data:` — не сеть: так GLTFLoader читает 3D-манекен, вшитый в файл строкой base64. Без него
+// в демо одним файлом не было 3D-фигуры. Адресов http(s) и чужих сайтов политика не пускает.
 // Web Serial и Web Bluetooth политикой не управляются — датчики работают. Только для сборок:
 // сервер разработки Vite держит связь через WebSocket и вставляет свои скрипты.
-function contentPolicy(scriptSrc: string, connect: "'none'" | "'self'" = "'none'"): string {
+function contentPolicy(scriptSrc: string, connect: 'data:' | "'self'" = 'data:'): string {
   return [
     "default-src 'none'",
     `script-src ${scriptSrc}`,
